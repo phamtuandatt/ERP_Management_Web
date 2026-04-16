@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Project Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root { 
+            --sidebar-width: 260px; 
+            --topbar-height: 60px; 
+            --primary-color: #2c3e50; 
+        }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Sidebar ẩn trên thiết bị nhỏ, có thể cải tiến thêm nút toggle sau */
+        #sidebar { 
+            width: var(--sidebar-width); 
+            height: 100vh; 
+            position: fixed; 
+            background: var(--primary-color); 
+            color: white; 
+            transition: all 0.3s; 
+            z-index: 1000;
+        }
+        
+        #main-content { 
+            margin-left: var(--sidebar-width); 
+            min-height: 100vh; 
+            transition: all 0.3s;
+        }
+
+        /* Responsive Sidebar cho Mobile */
+        @media (max-width: 992px) {
+            #sidebar { margin-left: calc(-1 * var(--sidebar-width)); }
+            #main-content { margin-left: 0; }
+            /* Thêm class để hiển thị sidebar khi cần toggle trên mobile */
+            #sidebar.active { margin-left: 0; }
+        }
+
+        .nav-link { color: rgba(255,255,255,0.7); display: flex; align-items: center; padding: 12px 20px; }
+        .nav-link:hover, .nav-link.active { color: white; background: rgba(255,255,255,0.1); border-left: 4px solid #3498db; }
+        
+        .top-bar { height: var(--topbar-height); background: white; border-bottom: 1px solid #e0e0e0; padding: 0 15px; }
+        .card-stat { border: none; border-radius: 12px; transition: transform 0.2s; height: 100%; }
+        .card-stat:hover { transform: translateY(-5px); }
+
+        .card-project {
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+        }
+        .card-project:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+        }
+        .card-project .project-code {
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <div class="p-4 text-center border-bottom border-secondary">
+            <h4 class="fw-bold text-truncate">PM MANAGER</h4>
+            <small class="text-muted">Director Panel</small>
+        </div>
+        <nav class="mt-3">
+            <a href="/Dashboard" class="nav-link active">
+                <span class="material-icons-round me-3">dashboard</span> Dashboard
+            </a>
+            <a href="/Project" class="nav-link">
+                <span class="material-icons-round me-3">assignment</span> Quản lý dự án
+            </a>
+            <a href="/MPR" class="nav-link">
+                <span class="material-icons-round me-3">shopping_cart</span> Quản lý MPR
+            </a>
+            <a href="/PO" class="nav-link">
+                <span class="material-icons-round me-3">receipt_long</span> Quản lý PO
+            </a>
+        </nav>
+    </div>
+
+    <div id="main-content">
+        <header class="top-bar d-flex align-items-center justify-content-between shadow-sm">
+            <span class="text-muted d-none d-sm-inline">Hệ thống quản lý thông tin nội bộ v1.0</span>
+            <span class="text-muted d-inline d-sm-none fw-bold">PM v1.0</span>
+            <div class="dropdown">
+                <button class="btn dropdown-toggle border-0" type="button" data-bs-toggle="dropdown">
+                    <span class="material-icons-round align-middle">account_circle</span> <span class="d-none d-md-inline">Giám đốc</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                    <li><a class="dropdown-item" href="#">Hồ sơ</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="#">Đăng xuất</a></li>
+                </ul>
+            </div>
+        </header>
+
+        <div class="container-fluid p-3 p-md-4">
+            
+            <div class="row g-3 mb-4 align-items-end">
+                <div class="col-12 col-md-5 col-lg-3">
+                    <label for="projectFilter" class="form-label small fw-bold text-muted text-uppercase">Lọc theo loại dự án</label>
+                    <select class="form-select border-0 shadow-sm rounded-3" id="projectFilter">
+                        <option value="">Tất cả dự án</option>
+                        <option value="it">Công nghệ thông tin</option>
+                        <option value="infra">Hạ tầng & Xây dựng</option>
+                        <option value="rnd">Nghiên cứu & Phát triển</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-auto ms-md-auto">
+                    <button type="button" class="btn btn-primary shadow-sm px-4 rounded-3 w-100 d-flex align-items-center justify-content-center">
+                        <span class="material-icons-round me-2">filter_alt</span>
+                        Áp dụng lọc
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-3 g-md-4">
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card card-stat shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1 text-uppercase small fw-bold">Tổng Ngân Sách</p>
+                                <h2 class="mb-0 fw-bold text-primary" id="stat-budget">...</h2>
+                            </div>
+                            <div class="bg-primary bg-opacity-10 p-2 p-md-3 rounded-circle text-primary">
+                                <span class="material-icons-round">payments</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-muted small">
+                            <span id="stat-budget-sub">Đang tải...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4">
+                    <div class="card card-stat shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1 text-uppercase small fw-bold">Tổng MPR</p>
+                                <h2 class="mb-0 fw-bold text-warning" id="stat-mpr">...</h2>
+                            </div>
+                            <div class="bg-warning bg-opacity-10 p-2 p-md-3 rounded-circle text-warning">
+                                <span class="material-icons-round">shopping_basket</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-muted small">
+                            <span id="stat-mpr-sub">Đang tải...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-12 col-xl-4">
+                    <div class="card card-stat shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1 text-uppercase small fw-bold">Đơn hàng PO</p>
+                                <h2 class="mb-0 fw-bold text-success" id="stat-po">...</h2>
+                            </div>
+                            <div class="bg-success bg-opacity-10 p-2 p-md-3 rounded-circle text-success">
+                                <span class="material-icons-round">verified</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-muted small">
+                            <span id="stat-po-sub">Đang tải...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mt-4 mt-md-5 mb-3">
+                <h5 class="mb-0 fw-bold">Dự án đang triển khai</h5>
+            </div>
+            <div class="row g-3 g-md-4" id="project-cards">
+                <div class="col-12 text-center text-muted py-5">
+                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                    Đang tải dữ liệu...
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = 'https://localhost:7108/api/Project';
+
+        // --- Helpers ---
+        function formatCurrency(amount) {
+            if (amount == null) return 'N/A';
+            return '$' + Number(amount).toLocaleString('en-US');
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'Active':    { cls: 'bg-success',   label: 'Active'    },
+                'Inactive':  { cls: 'bg-secondary', label: 'Inactive'  },
+                'Completed': { cls: 'bg-primary',   label: 'Completed' },
+                'OnHold':    { cls: 'bg-warning',   label: 'On Hold'   },
+                'Cancelled': { cls: 'bg-danger',    label: 'Cancelled' },
+            };
+            const s = map[status] || { cls: 'bg-secondary', label: status || 'Unknown' };
+            return `<span class="badge ${s.cls}">${s.label}</span>`;
+        }
+
+        // --- Main fetch ---
+        async function loadDashboard() {
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const projects = await res.json();
+
+                // ── Stat cards ───────────────────────────────────────────────
+                const totalBudget  = projects.reduce((sum, p) => sum + (p.Pjbudget ?? 0), 0);
+                const totalMpr     = projects.filter(p => p.Mprcode).length;
+                const totalPo      = projects.filter(p => p.Pocode).length;
+                const activeCount  = projects.filter(p => p.Status === 'Active').length;
+
+                document.getElementById('stat-budget').textContent = formatCurrency(totalBudget);
+                document.getElementById('stat-budget-sub').textContent =
+                    `${projects.length} dự án đang hoạt động`;
+
+                document.getElementById('stat-mpr').textContent = totalMpr;
+                document.getElementById('stat-mpr-sub').innerHTML =
+                    `Dự án có mã MPR`;
+
+                document.getElementById('stat-po').textContent = totalPo;
+                document.getElementById('stat-po-sub').innerHTML =
+                    `<strong>${activeCount}</strong> dự án đang Active`;
+
+                // ── Project cards ────────────────────────────────────────────
+                const grid = document.getElementById('project-cards');
+                if (!projects.length) {
+                    grid.innerHTML = `<div class="col-12 text-center text-muted py-5">Không có dự án nào.</div>`;
+                    return;
+                }
+
+                grid.innerHTML = projects.map(p => {
+                    const id       = p.Id ?? '';
+                    const code     = p.ProjectCode ?? '—';
+                    const name     = p.ProjectName ?? '—';
+                    const customer = p.Customer ?? '—';
+                    const budget   = formatCurrency(p.Pjbudget);
+                    const badge    = getStatusBadge(p.Status);
+                    return `
+                    <div class="col-12 col-sm-6 col-xl-4">
+                        <div class="card card-project shadow-sm p-3" onclick="viewDetail('${code}')">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="project-code fw-bold text-muted text-uppercase">${code}</span>
+                                ${badge}
+                            </div>
+                            <h6 class="fw-bold mb-2">${name}</h6>
+                            <div class="d-flex align-items-center text-muted small mb-1">
+                                <span class="material-icons-round me-1" style="font-size:16px;">business</span>
+                                ${customer}
+                            </div>
+                            <div class="d-flex align-items-center text-muted small">
+                                <span class="material-icons-round me-1" style="font-size:16px;">payments</span>
+                                ${budget}
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+
+            } catch (err) {
+                console.error('Failed to load dashboard data:', err);
+
+                // Show error state in cards
+                ['stat-budget','stat-mpr','stat-po'].forEach(id => {
+                    document.getElementById(id).textContent = 'Lỗi';
+                });
+                ['stat-budget-sub','stat-mpr-sub','stat-po-sub'].forEach(id => {
+                    document.getElementById(id).textContent = '';
+                });
+
+                document.getElementById('project-cards').innerHTML = `
+                    <div class="col-12 text-center text-danger py-5">
+                        <span class="material-icons-round align-middle me-1">error_outline</span>
+                        Không thể kết nối API. Kiểm tra lại server hoặc CORS.
+                    </div>`;
+            }
+        }
+
+        function viewDetail(projectCode) {
+            window.location.href = `project-detail.html?code=${encodeURIComponent(projectCode)}`;
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>

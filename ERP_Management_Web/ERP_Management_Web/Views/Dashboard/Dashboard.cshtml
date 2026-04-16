@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "Executive Project Tracking";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold m-0" style="color: var(--text-navy)">Dashboard Tiến Độ Vận Hành</h3>
+        <button class="btn btn-white shadow-sm rounded-pill px-4 fw-bold">
+            <span class="material-icons-round align-middle me-2">refresh</span> Làm mới dữ liệu
+        </button>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card premium-card p-3 border-start border-primary border-5">
+                <div class="d-flex align-items-center">
+                    <div class="p-3 rounded-circle bg-primary bg-opacity-10 text-primary me-3">
+                        <span class="material-icons-round">receipt_long</span>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-0 fw-bold">TỔNG ĐƠN HÀNG (PO)</p>
+                        <h2 class="fw-bold mb-0">221</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card premium-card p-3 border-start border-warning border-5">
+                <div class="d-flex align-items-center">
+                    <div class="p-3 rounded-circle bg-warning bg-opacity-10 text-warning me-3">
+                        <span class="material-icons-round">local_shipping</span>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-0 fw-bold">ĐANG GIAO HÀNG</p>
+                        <h2 class="fw-bold mb-0">08</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card premium-card p-3 border-start border-danger border-5">
+                <div class="d-flex align-items-center">
+                    <div class="p-3 rounded-circle bg-danger bg-opacity-10 text-danger me-3">
+                        <span class="material-icons-round">warning</span>
+                    </div>
+                    <div>
+                        <p class="text-muted small mb-0 fw-bold">CẢNH BÁO QUÁ HẠN</p>
+                        <h2 class="fw-bold mb-0">27</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-9">
+            <div class="card premium-card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0">Tiến độ đơn hàng PO</h5>
+                    <div class="d-flex gap-2">
+                        <input type="text" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm PO...">
+                        <select class="form-select form-select-sm rounded-pill">
+                            <option>Tất cả trạng thái</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-modern align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">MÃ PO</th>
+                                    <th>DỰ ÁN</th>
+                                    <th>NGÀY PO</th>
+                                    <th>TRẠNG THÁI</th>
+                                    <th>TIẾN ĐỘ GIAO</th>
+                                    <th class="text-center">CẢNH BÁO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">DV-VIS-PC-052</td>
+                                    <td><span class="text-muted small fw-semibold">Vistra Project</span></td>
+                                    <td class="small">13/04/2026</td>
+                                    <td><span class="badge-pill-custom bg-success bg-opacity-10 text-success">Completed</span></td>
+                                    <td style="min-width: 150px;">
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress progress-thin flex-grow-1 me-2">
+                                                <div class="progress-bar bg-success" style="width: 100%"></div>
+                                            </div>
+                                            <span class="small fw-bold">100%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center text-success"><span class="material-icons-round fs-5">check_circle</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 fw-bold text-primary">DV-VIS-PC-033</td>
+                                    <td><span class="text-muted small fw-semibold">Vistra Project</span></td>
+                                    <td class="small">13/04/2026</td>
+                                    <td><span class="badge-pill-custom bg-warning bg-opacity-10 text-warning">Pending</span></td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress progress-thin flex-grow-1 me-2">
+                                                <div class="progress-bar bg-warning" style="width: 36%"></div>
+                                            </div>
+                                            <span class="small fw-bold">36%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center text-warning"><span class="material-icons-round fs-5">schedule</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3">
+            <div class="card premium-card bg-white border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Chi tiết phiếu nhập kho</h6>
+                    <div class="text-center py-5">
+                        <img src="https://cdn-icons-png.flaticon.com/512/4076/4076432.png" width="80" class="opacity-25 mb-3">
+                        <p class="text-muted small">Chọn một đơn hàng PO để xem chi tiết phiếu nhập kho tương ứng.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card premium-card border-0 shadow-sm bg-primary text-white p-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="small mb-1 opacity-75">Hiệu suất giải ngân</p>
+                        <h4 class="fw-bold">84.2%</h4>
+                    </div>
+                    <span class="material-icons-round">trending_up</span>
+                </div>
+                <div class="progress bg-white bg-opacity-25 mt-2" style="height: 4px;">
+                    <div class="progress-bar bg-white" style="width: 84%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

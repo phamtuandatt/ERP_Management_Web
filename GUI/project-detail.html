@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Detail - PM Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --topbar-height: 60px;
+            --primary-color: #2c3e50;
+        }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            background: var(--primary-color);
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        #main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+        @media (max-width: 992px) {
+            #sidebar { margin-left: calc(-1 * var(--sidebar-width)); }
+            #main-content { margin-left: 0; }
+            #sidebar.active { margin-left: 0; }
+        }
+
+        .nav-link { color: rgba(255,255,255,0.7); display: flex; align-items: center; padding: 12px 20px; }
+        .nav-link:hover, .nav-link.active { color: white; background: rgba(255,255,255,0.1); border-left: 4px solid #3498db; }
+
+        .top-bar { height: var(--topbar-height); background: white; border-bottom: 1px solid #e0e0e0; padding: 0 15px; }
+
+        .info-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #6c757d; margin-bottom: 2px; }
+        .info-value { font-size: 0.95rem; font-weight: 500; color: #212529; }
+
+        .nav-tabs .nav-link {
+            color: #6c757d;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 10px 20px;
+            font-weight: 600;
+            background: none;
+        }
+        .nav-tabs .nav-link.active {
+            color: #2c3e50;
+            border-bottom-color: #3498db;
+            background: none;
+        }
+        .nav-tabs { border-bottom: 1px solid #dee2e6; }
+
+        .skeleton { background: linear-gradient(90deg, #e9ecef 25%, #f8f9fa 50%, #e9ecef 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 6px; }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <div class="p-4 text-center border-bottom border-secondary">
+            <h4 class="fw-bold text-truncate">PM MANAGER</h4>
+            <small class="text-muted">Director Panel</small>
+        </div>
+        <nav class="mt-3">
+            <a href="/Dashboard" class="nav-link">
+                <span class="material-icons-round me-3">dashboard</span> Dashboard
+            </a>
+            <a href="/Project" class="nav-link active">
+                <span class="material-icons-round me-3">assignment</span> Quản lý dự án
+            </a>
+            <a href="/MPR" class="nav-link">
+                <span class="material-icons-round me-3">shopping_cart</span> Quản lý MPR
+            </a>
+            <a href="/PO" class="nav-link">
+                <span class="material-icons-round me-3">receipt_long</span> Quản lý PO
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main -->
+    <div id="main-content">
+        <header class="top-bar d-flex align-items-center justify-content-between shadow-sm">
+            <div class="d-flex align-items-center gap-3">
+                <a href="dashboard.html" class="btn btn-sm btn-light border d-flex align-items-center gap-1">
+                    <span class="material-icons-round" style="font-size:18px;">arrow_back</span>
+                    <span class="d-none d-sm-inline">Quay lại</span>
+                </a>
+                <span class="text-muted small d-none d-md-inline" id="breadcrumb">Dashboard / Chi tiết dự án</span>
+            </div>
+            <div class="dropdown">
+                <button class="btn dropdown-toggle border-0" type="button" data-bs-toggle="dropdown">
+                    <span class="material-icons-round align-middle">account_circle</span>
+                    <span class="d-none d-md-inline">Giám đốc</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                    <li><a class="dropdown-item" href="#">Hồ sơ</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="#">Đăng xuất</a></li>
+                </ul>
+            </div>
+        </header>
+
+        <div class="container-fluid p-3 p-md-4">
+
+            <!-- Project info card -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4" id="project-info-card">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                        <div>
+                            <p class="text-muted small mb-1" id="info-code">...</p>
+                            <h4 class="fw-bold mb-0" id="info-name">Đang tải...</h4>
+                        </div>
+                        <span id="info-status-badge"></span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Khách hàng</p>
+                            <p class="info-value" id="info-customer">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Work Order</p>
+                            <p class="info-value" id="info-workorder">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Ngân sách</p>
+                            <p class="info-value fw-bold text-primary" id="info-budget">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Trọng lượng (kg)</p>
+                            <p class="info-value" id="info-weight">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Mã PO</p>
+                            <p class="info-value" id="info-pocode">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Mã MPR</p>
+                            <p class="info-value" id="info-mprcode">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Ngày tạo</p>
+                            <p class="info-value" id="info-created">—</p>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <p class="info-label">Cập nhật lần cuối</p>
+                            <p class="info-value" id="info-modified">—</p>
+                        </div>
+                        <div class="col-12" id="info-notes-row" style="display:none;">
+                            <p class="info-label">Ghi chú</p>
+                            <p class="info-value text-muted" id="info-notes">—</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs: MPR & PO -->
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 px-4 pt-3 pb-0">
+                    <ul class="nav nav-tabs" id="detailTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-mpr">
+                                <span class="material-icons-round align-middle me-1" style="font-size:18px;">shopping_cart</span>
+                                Danh sách MPR
+                                <span class="badge bg-primary ms-1" id="mpr-count">0</span>
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-po">
+                                <span class="material-icons-round align-middle me-1" style="font-size:18px;">receipt_long</span>
+                                Danh sách PO
+                                <span class="badge bg-success ms-1" id="po-count">0</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body p-0">
+                    <div class="tab-content">
+
+                        <!-- MPR Tab -->
+                        <div class="tab-pane fade show active" id="tab-mpr">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="ps-4">Mã MPR</th>
+                                            <th class="d-none d-md-table-cell">Phòng ban</th>
+                                            <th class="d-none d-md-table-cell">Người yêu cầu</th>
+                                            <th class="d-none d-lg-table-cell">Ngày cần</th>
+                                            <th class="d-none d-lg-table-cell">Ngày tạo</th>
+                                            <th>Trạng thái</th>
+                                            <th class="text-end pe-4">Ghi chú</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mpr-table-body">
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted py-4">
+                                                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                                Đang tải...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- PO Tab -->
+                        <div class="tab-pane fade" id="tab-po">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th class="ps-4">Mã PO</th>
+                                            <th>Mã MPR</th>
+                                            <th class="d-none d-md-table-cell">Tổng giá trị</th>
+                                            <th class="d-none d-md-table-cell">Items / Nhận</th>
+                                            <th class="d-none d-lg-table-cell">Ngày PO</th>
+                                            <th>Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="po-table-body">
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                                Đang tải...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const BASE = 'https://localhost:7108/api/Project';
+        const PROJECT_API = BASE;
+        const MPR_API = code => `${BASE}/mpr-by-project/${encodeURIComponent(code)}`;
+        const PO_API  = code => `${BASE}/po-by-project/${encodeURIComponent(code)}`;
+
+        // ── Helpers ──────────────────────────────────────────────────────────
+        function getParam(name) {
+            return new URLSearchParams(window.location.search).get(name);
+        }
+
+        function formatVND(amount) {
+            if (amount == null) return '—';
+            return Number(amount).toLocaleString('vi-VN') + ' ₫';
+        }
+
+        function formatCurrency(amount) {
+            if (amount == null) return '—';
+            return '$' + Number(amount).toLocaleString('en-US');
+        }
+
+        function formatWeight(val) {
+            if (val == null) return '—';
+            return Number(val).toLocaleString('en-US');
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '—';
+            return new Date(iso).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function statusBadge(status, map) {
+            const s = map[status] || { cls: 'bg-secondary', label: status || '—' };
+            return `<span class="badge ${s.cls}">${s.label}</span>`;
+        }
+
+        const PROJECT_STATUS = {
+            'Active':    { cls: 'bg-success',          label: 'Active'    },
+            'Inactive':  { cls: 'bg-secondary',        label: 'Inactive'  },
+            'Completed': { cls: 'bg-primary',          label: 'Completed' },
+            'OnHold':    { cls: 'bg-warning text-dark',label: 'On Hold'   },
+            'Cancelled': { cls: 'bg-danger',           label: 'Cancelled' },
+        };
+
+        // Real MPR statuses from API: "New", "Mới"
+        const MPR_STATUS = {
+            'New':       { cls: 'bg-info',             label: 'New'        },
+            'Mới':       { cls: 'bg-info',             label: 'Mới'        },
+            'Pending':   { cls: 'bg-warning text-dark',label: 'Chờ duyệt' },
+            'Approved':  { cls: 'bg-success',          label: 'Đã duyệt'  },
+            'Ordered':   { cls: 'bg-primary',          label: 'Đã đặt'    },
+            'Received':  { cls: 'bg-success',          label: 'Đã nhận'   },
+            'Cancelled': { cls: 'bg-danger',           label: 'Huỷ'       },
+        };
+
+        // Real PO statuses from API: "Draft", "New", "Pending", "Cancelled"
+        const PO_STATUS = {
+            'Draft':     { cls: 'bg-secondary',        label: 'Nháp'      },
+            'New':       { cls: 'bg-info',             label: 'New'       },
+            'Pending':   { cls: 'bg-warning text-dark',label: 'Chờ duyệt'},
+            'Confirmed': { cls: 'bg-primary',          label: 'Xác nhận'  },
+            'Received':  { cls: 'bg-success',          label: 'Đã nhận'   },
+            'Cancelled': { cls: 'bg-danger',           label: 'Huỷ'       },
+        };
+
+        // ── Render project info ──────────────────────────────────────────────
+        function renderProject(p) {
+            document.title = `${p.ProjectCode} – PM Manager`;
+            document.getElementById('breadcrumb').textContent   = `Dashboard / ${p.ProjectCode}`;
+            document.getElementById('info-code').textContent    = p.ProjectCode ?? '—';
+            document.getElementById('info-name').textContent    = p.ProjectName ?? '—';
+            document.getElementById('info-customer').textContent  = p.Customer ?? '—';
+            document.getElementById('info-workorder').textContent = p.WorkorderNo ?? '—';
+            document.getElementById('info-budget').textContent  = formatCurrency(p.Pjbudget);
+            document.getElementById('info-weight').textContent  = formatWeight(p.Pjweight);
+            document.getElementById('info-pocode').textContent  = p.Pocode ?? '—';
+            document.getElementById('info-mprcode').textContent = p.Mprcode ?? '—';
+            document.getElementById('info-created').textContent = formatDate(p.CreatedDate);
+            document.getElementById('info-modified').textContent = formatDate(p.ModifiedDate);
+            document.getElementById('info-status-badge').innerHTML = statusBadge(p.Status, PROJECT_STATUS);
+            if (p.Notes) {
+                document.getElementById('info-notes-row').style.display = '';
+                document.getElementById('info-notes').textContent = p.Notes;
+            }
+        }
+
+        // ── Render MPR table ─────────────────────────────────────────────────
+        // Fields: mpR_ID, mpR_No, department, requestor, rev, required_Date, status, notes, created_Date
+        function renderMpr(list) {
+            document.getElementById('mpr-count').textContent = list.length;
+            const tbody = document.getElementById('mpr-table-body');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-4">Chưa có MPR nào.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(m => `
+                <tr>
+                    <td class="ps-4 fw-bold text-muted">${m.mpR_No ?? '—'}</td>
+                    <td class="d-none d-md-table-cell">${m.department || '—'}</td>
+                    <td class="d-none d-md-table-cell">${m.requestor || '—'}</td>
+                    <td class="d-none d-lg-table-cell">${formatDate(m.required_Date)}</td>
+                    <td class="d-none d-lg-table-cell">${formatDate(m.created_Date)}</td>
+                    <td>${statusBadge(m.status, MPR_STATUS)}</td>
+                    <td class="text-end pe-4 text-muted small">${m.notes || '—'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ── Render PO table ──────────────────────────────────────────────────
+        // Fields: pO_ID, poNo, mpR_No, pO_Date, status, total_Amount, total_Items, total_Received
+        function renderPo(list) {
+            document.getElementById('po-count').textContent = list.length;
+            const tbody = document.getElementById('po-table-body');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">Chưa có PO nào.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(po => `
+                <tr>
+                    <td class="ps-4 fw-bold text-muted">${po.poNo ?? '—'}</td>
+                    <td class="text-muted small">${po.mpR_No ?? '—'}</td>
+                    <td class="d-none d-md-table-cell">${formatVND(po.total_Amount)}</td>
+                    <td class="d-none d-md-table-cell">${po.total_Items ?? 0} / ${po.total_Received ?? 0}</td>
+                    <td class="d-none d-lg-table-cell">${formatDate(po.pO_Date)}</td>
+                    <td>${statusBadge(po.status, PO_STATUS)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ── Error helpers ────────────────────────────────────────────────────
+        function showProjectError() {
+            document.getElementById('info-name').textContent = 'Không tìm thấy dự án';
+            document.getElementById('info-code').textContent = '';
+        }
+
+        function showTableError(tbodyId, cols) {
+            document.getElementById(tbodyId).innerHTML = `
+                <tr><td colspan="${cols}" class="text-center text-danger py-4">
+                    <span class="material-icons-round align-middle me-1">error_outline</span>
+                    Không thể tải dữ liệu.
+                </td></tr>`;
+        }
+
+        // ── Main ─────────────────────────────────────────────────────────────
+        async function loadPage() {
+            const projectCode = getParam('code');
+            if (!projectCode) { showProjectError(); return; }
+
+            // Fetch project info, MPR list, and PO list in parallel
+            try {
+                const [projectsRes, mprRes, poRes] = await Promise.all([
+                    fetch(PROJECT_API),
+                    fetch(MPR_API(projectCode)),
+                    fetch(PO_API(projectCode)),
+                ]);
+
+                // Project info
+                if (!projectsRes.ok) throw new Error(`Project API: HTTP ${projectsRes.status}`);
+                const projects = await projectsRes.json();
+                const project  = projects.find(p => p.ProjectCode === projectCode);
+                if (!project) { showProjectError(); return; }
+                renderProject(project);
+
+                // MPR list
+                if (mprRes.ok) {
+                    renderMpr(await mprRes.json());
+                } else {
+                    showTableError('mpr-table-body', 7);
+                }
+
+                // PO list
+                if (poRes.ok) {
+                    renderPo(await poRes.json());
+                } else {
+                    showTableError('po-table-body', 6);
+                }
+
+            } catch (err) {
+                console.error('Failed to load project detail:', err);
+                showProjectError();
+                showTableError('mpr-table-body', 7);
+                showTableError('po-table-body', 6);
+            }
+        }
+
+        loadPage();
+    </script>
+</body>
+</html>

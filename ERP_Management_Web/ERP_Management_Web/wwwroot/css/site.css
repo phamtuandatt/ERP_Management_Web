@@ -1,0 +1,198 @@
+﻿:root {
+    --primary-bg: #f4f7fe;
+    --sidebar-bg: #111c44;
+    --card-shadow: 0px 10px 30px rgba(0, 0, 0, 0.05);
+    --accent-color: #4318ff;
+}
+
+body {
+    background-color: var(--primary-bg);
+    font-family: 'Plus Jakarta Sans', sans-serif; /* Font hiện đại */
+}
+
+/* Sidebar Styling */
+#sidebar {
+    width: 280px;
+    height: 100vh;
+    position: fixed;
+    background: var(--sidebar-bg);
+    border-radius: 0 20px 20px 0;
+    z-index: 1000;
+}
+
+.nav-link {
+    color: #a3aed0;
+    font-weight: 500;
+    padding: 15px 25px;
+    margin: 5px 15px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    transition: 0.3s;
+}
+
+    .nav-link:hover, .nav-link.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+        .nav-link.active .material-icons-round {
+            color: var(--accent-color);
+        }
+
+/* Glassmorphism Card */
+.glass-card {
+    background: white;
+    border-radius: 20px;
+    border: none;
+    box-shadow: var(--card-shadow);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+}
+
+
+/* Tối ưu bảng dữ liệu dày đặc */
+.table-tracking {
+    font-size: 0.875rem;
+}
+
+    .table-tracking thead th {
+        background-color: #0061f2;
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        padding: 12px 8px;
+    }
+
+    .table-tracking tbody td {
+        padding: 8px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+/* Badge trạng thái giống hình mẫu */
+.status-badge {
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+}
+
+.bg-draft {
+    background-color: #eaecf4;
+    color: #3a3b45;
+}
+
+.bg-completed {
+    background-color: #1cc88a;
+    color: white;
+}
+
+.bg-pending {
+    background-color: #f6c23e;
+    color: white;
+}
+
+.bg-cancelled {
+    background-color: #e74a3b;
+    color: white;
+}
+
+/* Thẻ chỉ số lớn */
+.stat-box {
+    border-radius: 8px;
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+:root {
+    --sidebar-width: 260px;
+    --topbar-height: 60px;
+    --primary-color: #2c3e50;
+}
+
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Sidebar ẩn trên thiết bị nhỏ, có thể cải tiến thêm nút toggle sau */
+#sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    position: fixed;
+    background: var(--primary-color);
+    color: white;
+    transition: all 0.3s;
+    z-index: 1000;
+}
+
+#main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    transition: all 0.3s;
+}
+
+
+
+#main-content {
+    margin-left: 0;
+}
+/* Thêm class để hiển thị sidebar khi cần toggle trên mobile */
+#sidebar.active {
+    margin-left: 0;
+}
+
+/* Responsive Sidebar cho Mobile */
+@media (max-width: 992px) {
+    #sidebar {
+        margin-left: calc(-1 * var(--sidebar-width));
+    }
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+}
+
+    .nav-link:hover, .nav-link.active {
+        color: white;
+        background: rgba(255,255,255,0.1);
+        border-left: 4px solid #3498db;
+    }
+
+.top-bar {
+    height: var(--topbar-height);
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 0 15px;
+}
+
+.card-stat {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s;
+    height: 100%;
+}
+
+    .card-stat:hover {
+        transform: translateY(-5px);
+    }
+
+/* Đảm bảo bảng không làm vỡ giao diện trên mobile */
+.table-responsive {
+    border-radius: 12px;
+}
+

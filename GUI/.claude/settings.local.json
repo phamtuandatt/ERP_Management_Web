@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sk https://localhost:7108/api/Project)",
+      "Bash(curl -sk \"https://localhost:7108/api/Project/po-by-project/25G3\")",
+      "Bash(curl -sk \"https://localhost:7108/api/Project/mpr-by-project/25G4-HOME\")"
+    ]
+  }
+}

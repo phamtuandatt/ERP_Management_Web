@@ -1,0 +1,65 @@
+﻿:root {
+    --primary-gradient: linear-gradient(135deg, #4318ff 0%, #2b0aff 100%);
+    --bg-light: #f4f7fe;
+    --card-radius: 16px;
+    --text-navy: #1b2559;
+}
+
+body {
+    background-color: var(--bg-light);
+    color: var(--text-navy);
+}
+
+/* Stats Cards mượt mà hơn */
+.premium-card {
+    border: none;
+    border-radius: var(--card-radius);
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease;
+}
+
+    .premium-card:hover {
+        transform: translateY(-5px);
+    }
+
+/* Badge trạng thái bo tròn dạng viên thuốc (Pill) */
+.badge-pill-custom {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* Style cho Table */
+.custom-table-container {
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    background: white;
+}
+
+.table-modern thead th {
+    background-color: #f8f9fa;
+    color: #a3aed0;
+    font-weight: 700;
+    font-size: 0.75rem;
+    border: none;
+    padding: 15px;
+}
+
+.table-modern tbody tr {
+    border-bottom: 1px solid #f1f4f9;
+    transition: all 0.2s;
+}
+
+    .table-modern tbody tr:hover {
+        background-color: #f9fbff;
+        cursor: pointer;
+    }
+
+.progress-thin {
+    height: 6px;
+    border-radius: 10px;
+    background-color: #eff4fb;
+}
