@@ -59,6 +59,12 @@
 
         .skeleton { background: linear-gradient(90deg, #e9ecef 25%, #f8f9fa 50%, #e9ecef 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 6px; }
         @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .budget-stat-box { background: #f8f9fa; border-radius: 10px; padding: 10px 14px; }
+        .budget-stat-box .lbl { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #6c757d; }
+        .budget-stat-box .val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
+        .progress { border-radius: 8px; }
+        .progress-bar { border-radius: 8px; transition: width 0.8s ease; }
     </style>
 </head>
 <body>
@@ -157,6 +163,73 @@
                             <p class="info-label">Ghi chú</p>
                             <p class="info-value text-muted" id="info-notes">—</p>
                         </div>
+
+                        <!-- Budget utilization -->
+                        <div class="col-12" id="budget-section" style="display:none;">
+                            <hr class="mt-1 mb-3">
+                            <p class="info-label mb-3">Sử dụng ngân sách (Tổng PO / Ngân sách)</p>
+                            <div class="row align-items-center g-3">
+
+                                <!-- Stats + bar -->
+                                <div class="col-12 col-md-8">
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-4">
+                                            <div class="budget-stat-box">
+                                                <div class="lbl">Ngân sách</div>
+                                                <div class="val text-primary" id="bud-total">—</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="budget-stat-box">
+                                                <div class="lbl">Tổng PO</div>
+                                                <div class="val text-warning" id="bud-used">—</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-4">
+                                            <div class="budget-stat-box">
+                                                <div class="lbl">Còn lại</div>
+                                                <div class="val" id="bud-remaining">—</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between small text-muted mb-1">
+                                        <span>0%</span>
+                                        <span class="fw-bold" id="bud-pct">0%</span>
+                                        <span>100%</span>
+                                    </div>
+                                    <div class="progress" style="height:14px;">
+                                        <div class="progress-bar bg-success" id="bud-bar"
+                                             role="progressbar" style="width:0%"
+                                             aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                    <div id="bud-overbudget" class="text-danger small mt-1 fw-bold" style="display:none;">
+                                        <span class="material-icons-round align-middle me-1" style="font-size:15px;">warning</span>
+                                        Vượt ngân sách!
+                                    </div>
+                                </div>
+
+                                <!-- Doughnut chart -->
+                                <div class="col-12 col-md-4 d-flex justify-content-center">
+                                    <div style="position:relative; width:130px; height:130px;">
+                                        <canvas id="budget-chart"></canvas>
+                                        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+                                            <div class="fw-bold" id="chart-pct-label" style="font-size:1.15rem;">0%</div>
+                                            <div class="text-muted" style="font-size:0.65rem;">Đã dùng</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <!-- No budget message -->
+                        <div class="col-12" id="budget-no-data" style="display:none;">
+                            <hr class="mt-1 mb-2">
+                            <p class="text-muted small mb-0">
+                                <span class="material-icons-round align-middle me-1" style="font-size:15px;">info</span>
+                                Chưa thiết lập ngân sách cho dự án này.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -245,6 +318,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script>
         const BASE = 'https://localhost:7108/api/Project';
         const PROJECT_API = BASE;
@@ -374,6 +448,94 @@
             `).join('');
         }
 
+        // ── Render budget progress ───────────────────────────────────────────
+        let budgetChartInstance = null;
+
+        function renderBudgetProgress(budget, poList) {
+            if (!budget || budget === 0) {
+                document.getElementById('budget-no-data').style.display = '';
+                return;
+            }
+
+            // Sum non-cancelled POs
+            const totalPO   = poList
+                .filter(po => po.status !== 'Cancelled')
+                .reduce((sum, po) => sum + (po.total_Amount ?? 0), 0);
+            const remaining = budget - totalPO;
+            const pct       = Math.round((totalPO / budget) * 100);
+            const barPct    = Math.min(100, pct);
+            const overBudget = pct > 100;
+
+            // Pick color based on usage
+            const color = overBudget || pct >= 90 ? '#dc3545'
+                        : pct >= 70             ? '#ffc107'
+                        :                         '#198754';
+
+            // Update stat boxes
+            document.getElementById('bud-total').textContent     = formatVND(budget);
+            document.getElementById('bud-used').textContent      = formatVND(totalPO);
+            document.getElementById('bud-remaining').textContent = overBudget
+                ? `+${formatVND(Math.abs(remaining))}`
+                : formatVND(remaining);
+            document.getElementById('bud-remaining').style.color = overBudget ? '#dc3545' : '#198754';
+
+            // Update bar
+            const bar = document.getElementById('bud-bar');
+            bar.style.width      = `${barPct}%`;
+            bar.style.background = color;
+            bar.setAttribute('aria-valuenow', barPct);
+
+            // Update pct labels
+            const pctText = `${pct}%`;
+            document.getElementById('bud-pct').textContent        = pctText;
+            document.getElementById('bud-pct').style.color        = color;
+            document.getElementById('chart-pct-label').textContent = pctText;
+            document.getElementById('chart-pct-label').style.color = color;
+
+            // Over-budget warning
+            if (overBudget) document.getElementById('bud-overbudget').style.display = '';
+
+            // Doughnut chart
+            const usedSlice      = Math.min(totalPO, budget);
+            const remainingSlice = Math.max(0, remaining);
+            const overSlice      = overBudget ? Math.abs(remaining) : 0;
+
+            const chartData = overBudget
+                ? { labels: ['Ngân sách', 'Vượt ngân sách'], data: [budget, overSlice],   colors: ['#adb5bd', '#dc3545'] }
+                : { labels: ['Đã sử dụng', 'Còn lại'],       data: [usedSlice, remainingSlice], colors: [color, '#e9ecef'] };
+
+            if (budgetChartInstance) budgetChartInstance.destroy();
+            budgetChartInstance = new Chart(
+                document.getElementById('budget-chart').getContext('2d'),
+                {
+                    type: 'doughnut',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            data:            chartData.data,
+                            backgroundColor: chartData.colors,
+                            borderWidth:     0,
+                            hoverOffset:     4,
+                        }]
+                    },
+                    options: {
+                        cutout: '68%',
+                        animation: { animateRotate: true, duration: 800 },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => ` ${formatVND(ctx.raw)}`
+                                }
+                            }
+                        }
+                    }
+                }
+            );
+
+            document.getElementById('budget-section').style.display = '';
+        }
+
         // ── Error helpers ────────────────────────────────────────────────────
         function showProjectError() {
             document.getElementById('info-name').textContent = 'Không tìm thấy dự án';
@@ -415,12 +577,15 @@
                     showTableError('mpr-table-body', 7);
                 }
 
-                // PO list
+                // PO list + budget progress
+                let poList = [];
                 if (poRes.ok) {
-                    renderPo(await poRes.json());
+                    poList = await poRes.json();
+                    renderPo(poList);
                 } else {
                     showTableError('po-table-body', 6);
                 }
+                renderBudgetProgress(project.Pjbudget, poList);
 
             } catch (err) {
                 console.error('Failed to load project detail:', err);
